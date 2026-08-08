@@ -1,0 +1,145 @@
+{
+  "hollywood": [
+    {
+      "id": 1,
+      "title": "Interstellar",
+      "posterUrl": "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80",
+      "rating": 8.7,
+      "releaseYear": 2014,
+      "genres": ["Sci-Fi", "Adventure"],
+      "duration": "2h 49m",
+      "watchProviders": ["Prime Video", "Apple TV"],
+      "isTheatrical": false,
+      "director": "Christopher Nolan",
+      "cast": ["Matthew McConaughey", "Anne Hathaway", "Jessica Chastain"],
+      "trailerUrl": "https://www.youtube.com/embed/zSWdZAto3nY",
+      "overview": "The adventures of a group of explorers who make use of a newly discovered wormhole to surpass the limitations on human space travel and conquer the vast distances involved in an interstellar voyage."
+    },
+    {
+      "id": 2,
+      "title": "Oppenheimer",
+      "posterUrl": "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=600&q=80",
+      "rating": 8.9,
+      "releaseYear": 2023,
+      "genres": ["Biography", "Drama"],
+      "duration": "3h 0m",
+      "watchProviders": ["Apple TV", "BookMyShow"],
+      "isTheatrical": false,
+      "director": "Christopher Nolan",
+      "cast": ["Cillian Murphy", "Emily Blunt", "Matt Damon", "Robert Downey Jr."],
+      "trailerUrl": "https://www.youtube.com/embed/uYPbbksJxIg",
+      "overview": "The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb."
+    },
+    {
+      "id": 3,
+      "title": "Avatar: The Way of Water",
+      "posterUrl": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=80",
+      "rating: ": 7.6,
+      "releaseYear": 2022,
+      "genres": ["Action", "Adventure"],
+      "duration": "3h 12m",
+      "watchProviders": ["Disney+", "Apple TV"],
+      "isTheatrical": true,
+      "director": "James Cameron",
+      "cast": ["Sam Worthington", "Zoe Saldana", "Sigourney Weaver"],
+      "trailerUrl": "https://www.youtube.com/embed/d9MyW72ELq0",
+      "overview": "Jake Sully lives with his newfound family formed on the extrasolar moon Pandora. Once a familiar threat returns to finish what was previously started, Jake must work with Neytiri and the army of the Na'vi race to protect their home."
+    }
+  ],
+  "bollywood": [
+    {
+      "id": 4,
+      "title": "Jawan",
+      "posterUrl": "https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=600&q=80",
+      "rating": 7.8,
+      "releaseYear": 2023,
+      "genres": ["Action", "Thriller"],
+      "duration": "2h 49m",
+      "watchProviders": ["Netflix"],
+      "isTheatrical": false,
+      "director": "Atlee Kumar",
+      "cast": ["Shah Rukh Khan", "Nayanthara", "Vijay Sethupathi"],
+      "trailerUrl": "https://www.youtube.com/embed/COv527yNh_8",
+      "overview": "A high-octane action thriller which outlines the emotional journey of a man who is set to rectify the wrongs in the society."
+    },
+    {
+      "id": 5,
+      "title": "3 Idiots",
+      "posterUrl": "https://images.unsplash.com/photo-1594909122845-11baa439b7bf?auto=format&fit=crop&w=600&q=80",
+      "rating": 8.4,
+      "releaseYear": 2009,
+      "genres": ["Comedy", "Drama"],
+      "duration": "2h 50m",
+      "watchProviders": ["Prime Video", "Netflix"],
+      "isTheatrical": false,
+      "director": "Rajkumar Hirani",
+      "cast": ["Aamir Khan", "R. Madhavan", "Sharman Joshi", "Kareena Kapoor"],
+      "trailerUrl": "https://www.youtube.com/embed/K0eDlFX9GMc",
+      "overview": "Two friends are searching for their long lost companion. They revisit their college days and recall the memories of their friend who inspired them to think differently, even as the world called them idiots."
+    }
+  ],
+  "south": [
+    {
+      "id": 6,
+      "title": "RRR",
+      "posterUrl": "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=80",
+      "rating": 8.0,
+      "releaseYear": 2022,
+      "genres": ["Action", "Drama"],
+      "duration": "3h 7m",
+      "watchProviders": ["Netflix", "ZEE5"],
+      "isTheatrical": false,
+      "director": "S.S. Rajamouli",
+      "cast": ["N.T. Rama Rao Jr.", "Ram Charan", "Alia Bhatt"],
+      "trailerUrl": "https://www.youtube.com/embed/NgBoMJy386M",
+      "overview": "A fictional history of two legendary revolutionaries' journey away from home before they began fighting for their country in the 1920s."
+    },
+    {
+      "id": 7,
+      "title": "Kantara",
+      "posterUrl": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80",
+      "rating": 8.3,
+      "releaseYear": 2022,
+      "genres": ["Action", "Thriller"],
+      "duration": "2h 30m",
+      "watchProviders": ["Netflix", "Prime Video"],
+      "isTheatrical": false,
+      "director": "Rishab Shetty",
+      "cast": ["Rishab Shetty", "Sapthami Gowda", "Kishore"],
+      "trailerUrl": "https://www.youtube.com/embed/8QQSao-aHwQ",
+      "overview": "When greed paves the way for betrayal, scheming and rebellion, a young man reluctantly takes on the mantle of his ancestors to seek justice."
+    }
+  ],
+  "marathi": [
+    {
+      "id": 14,
+      "title": "Sairat",
+      "posterUrl": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80",
+      "rating": 8.3,
+      "releaseYear": 2016,
+      "genres": ["Drama", "Romance"],
+      "duration": "2h 54m",
+      "watchProviders": ["ZEE5"],
+      "isTheatrical": false,
+      "director": "Nagraj Manjule",
+      "cast": ["Rinku Rajguru", "Akash Thosar"],
+      "trailerUrl": "https://www.youtube.com/embed/wz7VrnJdG28",
+      "overview": "A rich college girl and a poor classmate fall in love, sparking conflict between their families due to caste differences."
+    },
+    {
+      "id": 15,
+      "title": "Court",
+      "posterUrl": "https://images.unsplash.com/photo-1594909122845-11baa439b7bf?auto=format&fit=crop&w=600&q=80",
+      "rating": 7.7,
+      "releaseYear": 2014,
+      "genres": ["Drama"],
+      "duration": "1h 56m",
+      "watchProviders": ["Netflix"],
+      "isTheatrical": false,
+      "director": "Chaitanya Tamhane",
+      "cast": ["Vira Sathidar", "Vivek Gomber"],
+      "trailerUrl": "https://www.youtube.com/embed/14S8SaeWnQI",
+      "overview": "A social activist who sings protest songs is arrested and tried in a court, accused of inciting a sewage worker to commit suicide."
+    }
+  ]
+}
