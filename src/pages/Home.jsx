@@ -153,9 +153,13 @@ export const Home = () => {
     let list = Array.from(uniqueMap.values());
 
     if (searchTerm.trim() !== "") {
-      list = list.filter((movie) =>
-        movie.title.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+      const query = searchTerm.toLowerCase();
+      list = list.filter((movie) => {
+        const titleMatch = movie.title && movie.title.toLowerCase().includes(query);
+        const genreMatch = movie.genres && movie.genres.some(g => g.toLowerCase().includes(query));
+        const directorMatch = movie.director && movie.director.toLowerCase().includes(query);
+        return titleMatch || genreMatch || directorMatch;
+      });
     }
 
     if (selectedGenre !== "") {
@@ -173,7 +177,7 @@ export const Home = () => {
     if (selectedDuration !== "all") {
       list = list.filter((movie) => {
         if (!movie.duration) return false;
-        let mins = 120; // default/fallback
+        let mins = 120;
         const matches = movie.duration.match(/(\d+)\s*min/);
         if (matches) {
           mins = parseInt(matches[1]);
@@ -218,7 +222,7 @@ export const Home = () => {
   const showCategories = searchTerm.trim() === "" && !isAnyFilterActive && activeCategory !== "Watchlist";
 
   return (
-    <div className="d-flex flex-column min-vh-100">
+    <div className="d-flex flex-column min-vh-100" style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
       {/* Sticky Main Navigation Bar */}
       <Navbar 
         activeRegion={activeRegion} 
@@ -230,18 +234,16 @@ export const Home = () => {
         onSearchChange={handleSearchChange}
       />
 
-      {/* Header Banner (Marquee Vision Ticker) */}
+      {/* Header Banner */}
       <Header />
-
-
 
       {/* Hero Movie Slider */}
       {showCategories && (
-        <Container className="mb-5">
+        <Container className="mb-4 mb-md-5">
           <motion.section
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
+            transition={{ duration: 0.6 }}
             aria-labelledby="featured-releases-title"
           >
             <MovieSlider region={activeRegion} />
@@ -249,20 +251,21 @@ export const Home = () => {
         </Container>
       )}
 
-      {/* Global Search & Nav Controls */}
+      {/* Global Search & Category Controls */}
       <Container className="mb-4">
         <Row className="gy-3 align-items-center justify-content-between">
           {/* Active Browse Categories Tabs */}
           <Col xs={12} lg={7}>
-            <div className="d-flex flex-wrap gap-2">
+            <div className="d-flex flex-wrap gap-1.5">
               {CATEGORY_TABS.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => { setActiveCategory(cat); handleClearFilters(); }}
-                  className={`btn btn-sm rounded-pill px-3 py-2 ${activeCategory === cat ? "btn-warning text-dark" : "btn-outline-secondary text-white"}`}
+                  className={`btn btn-sm rounded-pill px-3 py-1.5 ${activeCategory === cat ? "fw-semibold text-white" : ""}`}
                   style={{ 
-                    fontSize: '0.85rem',
-                    background: activeCategory === cat ? 'linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-teal) 100%)' : 'transparent',
+                    fontSize: '0.82rem',
+                    background: activeCategory === cat ? 'linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-teal) 100%)' : 'var(--bg-secondary)',
+                    color: activeCategory === cat ? '#FFF' : 'var(--text-secondary)',
                     border: activeCategory === cat ? 'none' : '1px solid var(--card-border)'
                   }}
                 >
@@ -276,8 +279,8 @@ export const Home = () => {
             <div className="d-flex gap-2">
               <div className="position-relative flex-grow-1">
                 <span 
-                  className="position-absolute translate-middle-y top-50 text-muted" 
-                  style={{ left: '18px', zIndex: 5, fontSize: '1.2rem' }}
+                  className="position-absolute translate-middle-y top-50" 
+                  style={{ left: '16px', zIndex: 5, fontSize: '1rem', color: 'var(--text-muted)' }}
                   aria-hidden="true"
                 >
                   🔍
@@ -285,7 +288,7 @@ export const Home = () => {
                 <input
                   id="movie-search"
                   type="text"
-                  placeholder="Search titles globally..."
+                  placeholder="Search movies, anime, or directors..."
                   value={searchTerm}
                   onChange={handleSearchChange}
                   className="form-control w-100 search-input"
@@ -294,9 +297,11 @@ export const Home = () => {
               </div>
               <button
                 onClick={() => setIsFilterPanelOpen(!isFilterPanelOpen)}
-                className={`btn rounded-pill px-3 py-2 d-flex align-items-center gap-2 fw-semibold ${isFilterPanelOpen || isAnyFilterActive ? 'btn-warning text-dark' : 'btn-outline-secondary text-white'}`}
+                className="btn rounded-pill px-3 py-2 d-flex align-items-center gap-1.5 fw-semibold"
                 style={{ 
                   fontSize: '0.85rem',
+                  background: isFilterPanelOpen || isAnyFilterActive ? 'var(--accent-gold)' : 'var(--bg-secondary)',
+                  color: isFilterPanelOpen || isAnyFilterActive ? '#fff' : 'var(--text-primary)',
                   border: isFilterPanelOpen || isAnyFilterActive ? 'none' : '1px solid var(--card-border)',
                   whiteSpace: 'nowrap'
                 }}
@@ -321,9 +326,9 @@ export const Home = () => {
               exit={{ opacity: 0, height: 0 }}
               className="filter-panel-card overflow-hidden"
             >
-              <Row className="g-4">
+              <Row className="g-3">
                 {/* 1. Country Selector */}
-                <Col xs={12} md={3}>
+                <Col xs={12} sm={6} md={3}>
                   <label htmlFor="country-select" className="filter-label">Region/Country</label>
                   <select
                     id="country-select"
@@ -343,7 +348,7 @@ export const Home = () => {
                 </Col>
 
                 {/* 2. Duration Selector */}
-                <Col xs={12} md={3}>
+                <Col xs={12} sm={6} md={3}>
                   <label htmlFor="duration-select" className="filter-label">Duration</label>
                   <select
                     id="duration-select"
@@ -359,7 +364,7 @@ export const Home = () => {
                 </Col>
 
                 {/* 3. Release Year Selector */}
-                <Col xs={12} md={3}>
+                <Col xs={12} sm={6} md={3}>
                   <label htmlFor="year-select" className="filter-label">Release Year</label>
                   <select
                     id="year-select"
@@ -377,10 +382,10 @@ export const Home = () => {
                 </Col>
 
                 {/* 4. Min Rating Slider */}
-                <Col xs={12} md={3}>
+                <Col xs={12} sm={6} md={3}>
                   <div className="d-flex justify-content-between align-items-center mb-1">
                     <label htmlFor="rating-slider" className="filter-label m-0">Min Rating</label>
-                    <span className="text-warning fw-semibold" style={{ fontSize: '0.85rem' }}>
+                    <span className="fw-semibold" style={{ fontSize: '0.85rem', color: 'var(--accent-gold)' }}>
                       {minRating > 0 ? `★ ${minRating.toFixed(1)}` : 'All Ratings'}
                     </span>
                   </div>
@@ -399,7 +404,7 @@ export const Home = () => {
                 {/* 5. Genres Pill Bar */}
                 <Col xs={12}>
                   <label className="filter-label">Genres</label>
-                  <div className="d-flex flex-wrap gap-2">
+                  <div className="d-flex flex-wrap gap-1.5">
                     {["Action", "Adventure", "Comedy", "Drama", "Sci-Fi", "Thriller", "Horror", "Romance", "Fantasy", "Animation", "Anime"].map((genre) => (
                       <button
                         key={genre}
@@ -412,9 +417,9 @@ export const Home = () => {
                   </div>
                 </Col>
 
-                {/* 6. Active Filter Summary & Clear Controls */}
+                {/* 6. Active Filter Summary */}
                 <Col xs={12} className="d-flex justify-content-between align-items-center border-top border-secondary border-opacity-10 pt-3 flex-wrap gap-2">
-                  <div className="text-secondary small">
+                  <div className="small text-secondary">
                     {isAnyFilterActive ? (
                       <span>Showing filtered catalog results matching selection.</span>
                     ) : (
@@ -439,13 +444,13 @@ export const Home = () => {
 
       {/* Dynamic Catalog Section */}
       <Container className="mb-5">
-        {/* Error Notification with Try Again Button */}
+        {/* Error Notification */}
         {hasGlobalError && (
           <Alert variant="danger" className="mb-4 rounded-4 border-0 py-3 px-4 shadow-sm" style={{ background: 'rgba(239, 68, 68, 0.12)', color: 'var(--accent-red)' }}>
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-3">
               <div>
-                <Alert.Heading className="fs-5 fw-bold mb-1">⚠️ Connection Error</Alert.Heading>
-                <p className="mb-0 small text-white-50">Some movie catalogs failed to load due to connection timeouts or API limit caps.</p>
+                <Alert.Heading className="fs-5 fw-bold mb-1">⚠️ Connection Warning</Alert.Heading>
+                <p className="mb-0 small text-white-50">Some movie catalogs had connection timeouts.</p>
               </div>
               <Button onClick={handleTryAgain} variant="danger" size="sm" className="rounded-pill px-3 py-2 fw-semibold">
                 🔄 Try Again
@@ -467,10 +472,10 @@ export const Home = () => {
                 </div>
               ) : upcoming.length > 0 ? (
                 <motion.div
-                  initial={{ opacity: 0, y: 40 }}
+                  initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-80px" }}
-                  transition={{ duration: 0.6 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{ duration: 0.5 }}
                 >
                   <MovieRow 
                     title="Upcoming Movies & Series (2025 - 2026)" 
@@ -484,13 +489,13 @@ export const Home = () => {
               ) : null
             )}
 
-            {/* 2. Anime Row Fallback */}
+            {/* 2. Anime Row */}
             {(activeCategory === "All") && (
               <motion.div
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.6 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.5 }}
               >
                 <MovieRow 
                   title="Anime Hub (Otaku Favorites)" 
@@ -511,10 +516,10 @@ export const Home = () => {
                 </div>
               ) : hollywood.length > 0 ? (
                 <motion.div
-                  initial={{ opacity: 0, y: 40 }}
+                  initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-80px" }}
-                  transition={{ duration: 0.6 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{ duration: 0.5 }}
                 >
                   <MovieRow 
                     title="Hollywood Movies & Blockbusters" 
@@ -536,10 +541,10 @@ export const Home = () => {
                 </div>
               ) : bollywood.length > 0 ? (
                 <motion.div
-                  initial={{ opacity: 0, y: 40 }}
+                  initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-80px" }}
-                  transition={{ duration: 0.6 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{ duration: 0.5 }}
                 >
                   <MovieRow 
                     title="Bollywood Hits" 
@@ -561,10 +566,10 @@ export const Home = () => {
                 </div>
               ) : southCinema.length > 0 ? (
                 <motion.div
-                  initial={{ opacity: 0, y: 40 }}
+                  initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-80px" }}
-                  transition={{ duration: 0.6 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{ duration: 0.5 }}
                 >
                   <MovieRow 
                     title="South Indian Cinema" 
@@ -586,10 +591,10 @@ export const Home = () => {
                 </div>
               ) : webSeries.length > 0 ? (
                 <motion.div
-                  initial={{ opacity: 0, y: 40 }}
+                  initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-80px" }}
-                  transition={{ duration: 0.6 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{ duration: 0.5 }}
                 >
                   <MovieRow 
                     title="Trending Web Series (OTT)" 
@@ -601,7 +606,6 @@ export const Home = () => {
                 </motion.div>
               ) : null
             )}
-            
           </div>
         ) : (
           /* Show Grid Layout for Search / Watchlist View */
@@ -643,9 +647,9 @@ export const Home = () => {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                 >
-                  <Row className="g-4">
+                  <Row className="g-3 g-md-4">
                     {searchedMovies.map((movie) => (
-                      <Col key={movie.id} xs={12} sm={6} md={4} lg={3}>
+                      <Col key={movie.id} xs={6} sm={4} lg={3}>
                         <MovieCard movie={movie} onClick={() => handleCardClick(movie)} />
                       </Col>
                     ))}
@@ -664,4 +668,5 @@ export const Home = () => {
 };
 
 export default Home;
+
 

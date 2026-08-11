@@ -10,22 +10,22 @@ export const MovieSlider = ({ region = 'US' }) => {
   const [isVideoPlaying, setIsVideoPlaying] = useState(true);
   const videoRef = useRef(null);
 
-  // Load trending movies dynamically from our React Query hooks
+  // Load trending movies dynamically from React Query hooks
   const { data: movies = [], isLoading } = useTrendingMovies(region, 'movie');
 
   const introSlide = {
     id: 'intro-video',
     title: 'Experience FilmyNation',
-    overview: 'Dive deep into the ultimate cinematic database. Stream trailers, explore curated catalogs, and build your own watchlist with high-performance responsiveness.',
+    overview: 'Explore real-time streaming availability across OTT platforms, discover upcoming global blockbusters, and build your custom watchlist with maximum responsiveness.',
     isVideo: true,
     videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
     rating: '9.9',
     releaseYear: '2026',
-    duration: 'Cinematic Intro',
+    duration: 'Cinematic Teaser',
     posterUrl: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=80'
   };
 
-  const allSlides = [introSlide, ...movies];
+  const allSlides = [introSlide, ...movies.slice(0, 8)]; // Cap slides for clean navigation
 
   useEffect(() => {
     if (videoRef.current) {
@@ -39,27 +39,18 @@ export const MovieSlider = ({ region = 'US' }) => {
 
   const slideVariants = {
     enter: (direction) => ({
-      x: direction > 0 ? 1000 : -1000,
-      opacity: 0,
-      scale: 0.98
+      x: direction > 0 ? 500 : -500,
+      opacity: 0
     }),
     center: {
       x: 0,
       opacity: 1,
-      scale: 1,
-      transition: {
-        x: { type: 'spring', stiffness: 300, damping: 30 },
-        opacity: { duration: 0.4 }
-      }
+      transition: { duration: 0.4, ease: 'easeOut' }
     },
     exit: (direction) => ({
-      x: direction < 0 ? 1000 : -1000,
+      x: direction < 0 ? 500 : -500,
       opacity: 0,
-      scale: 0.98,
-      transition: {
-        x: { type: 'spring', stiffness: 300, damping: 30 },
-        opacity: { duration: 0.4 }
-      }
+      transition: { duration: 0.4, ease: 'easeIn' }
     })
   };
 
@@ -79,333 +70,170 @@ export const MovieSlider = ({ region = 'US' }) => {
     return (
       <div 
         className="d-flex align-items-center justify-content-center" 
-        style={{ height: '480px', background: 'var(--bg-secondary)', borderRadius: '24px' }}
+        style={{ height: '380px', background: 'var(--bg-secondary)', borderRadius: '24px' }}
       >
         <Spinner animation="border" variant="info" />
       </div>
     );
   }
 
-  if (allSlides.length === 0) {
-    return (
-      <div 
-        className="d-flex align-items-center justify-content-center text-center text-muted" 
-        style={{ height: '480px', background: 'var(--bg-secondary)', borderRadius: '24px' }}
-      >
-        No featured titles available.
-      </div>
-    );
-  }
+  if (allSlides.length === 0) return null;
 
   const currentMovie = allSlides[currentIndex];
 
   return (
     <div 
-      className="position-relative w-100 mb-5 overflow-hidden hero-slider-container" 
-      style={{ 
-        height: '480px', 
-        borderRadius: '24px', 
-        background: '#050508',
-        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8), inset 0 0 40px rgba(0, 0, 0, 0.6)',
-        border: '1px solid rgba(255, 255, 255, 0.05)'
+      className="position-relative overflow-hidden hero-slider-container shadow-lg"
+      style={{
+        borderRadius: '24px',
+        height: '440px',
+        background: '#090A0F',
+        border: '1px solid var(--card-border)'
       }}
     >
       <AnimatePresence initial={false} custom={direction}>
         <motion.div
-          key={currentIndex}
+          key={currentMovie.id}
           custom={direction}
           variants={slideVariants}
           initial="enter"
           animate="center"
           exit="exit"
-          className="position-absolute w-100 h-100 d-flex align-items-center hero-slider-content"
-          style={{
-            padding: 'var(--spacing-xxl)',
-            overflow: 'hidden'
-          }}
+          className="position-absolute top-0 start-0 w-100 h-100"
         >
-          {/* Ambient Blurred Background (Creates clear layout style, avoids pixelated stretching) */}
-          {!currentMovie.isVideo && (
-            <>
-              <div 
-                className="position-absolute top-0 start-0 w-100 h-100"
-                style={{
-                  backgroundImage: `url(${currentMovie.posterUrl})`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  filter: 'blur(35px) brightness(0.22) contrast(1.1)',
-                  transform: 'scale(1.15)',
-                  zIndex: 1,
-                  pointerEvents: 'none'
-                }}
-              />
-              <div 
-                className="position-absolute top-0 start-0 w-100 h-100"
-                style={{
-                  background: 'linear-gradient(90deg, rgba(5, 5, 8, 0.95) 0%, rgba(5, 5, 8, 0.6) 50%, rgba(5, 5, 8, 0.95) 100%)',
-                  zIndex: 2,
-                  pointerEvents: 'none'
-                }}
-              />
-            </>
+          {/* Background Image/Video */}
+          {currentMovie.isVideo ? (
+            <video
+              ref={videoRef}
+              src={currentMovie.videoUrl}
+              poster={currentMovie.posterUrl}
+              muted={isVideoMuted}
+              loop
+              playsInline
+              className="w-100 h-100 object-fit-cover"
+              style={{ filter: 'brightness(0.6)' }}
+            />
+          ) : (
+            <img
+              src={currentMovie.posterUrl}
+              alt={currentMovie.title}
+              className="w-100 h-100 object-fit-cover"
+              style={{ filter: 'brightness(0.5)' }}
+            />
           )}
 
-          {/* Video Backdrop */}
-          {currentMovie.isVideo && (
-            <div className="position-absolute top-0 start-0 w-100 h-100 overflow-hidden" style={{ zIndex: 1 }}>
-              <video
-                ref={videoRef}
-                src={currentMovie.videoUrl}
-                autoPlay
-                loop
-                muted={isVideoMuted}
-                playsInline
-                className="w-100 h-100 object-fit-cover"
-                style={{ filter: 'brightness(0.5)' }}
-              />
-              <div 
-                className="position-absolute top-0 start-0 w-100 h-100" 
-                style={{
-                  background: 'linear-gradient(90deg, rgba(5, 5, 8, 0.95) 0%, rgba(5, 5, 8, 0.3) 50%, rgba(5, 5, 8, 0.95) 100%)'
-                }}
-              />
-            </div>
-          )}
+          {/* Dark Overlay Gradient */}
+          <div 
+            className="position-absolute top-0 start-0 w-100 h-100"
+            style={{
+              background: 'linear-gradient(to top, rgba(9, 10, 15, 0.95) 0%, rgba(9, 10, 15, 0.4) 60%, rgba(9, 10, 15, 0.2) 100%)'
+            }}
+          />
 
-          {/* Grid Layout Container */}
-          <div className="container-fluid h-100 position-relative" style={{ zIndex: 5 }}>
-            <div className="row h-100 align-items-center">
-              
-              {/* Left Column: Metadata & Details */}
-              <div className="col-12 col-md-7 col-lg-8 text-start d-flex flex-column justify-content-center pe-md-5">
-                <motion.div
-                  initial={{ y: 20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.2 }}
-                  className="d-flex gap-2 align-items-center mb-2"
-                >
-                  <Badge 
-                    bg="none" 
-                    style={{ 
-                      background: 'rgba(6, 182, 212, 0.15)', 
-                      border: '1px solid var(--accent-teal)', 
-                      color: 'var(--accent-teal)',
-                      padding: '6px 12px',
-                      fontWeight: '700',
-                      borderRadius: '8px'
-                    }}
-                  >
-                    ★ {currentMovie.rating}
-                  </Badge>
-                  <span className="text-white-50 small fw-medium">{currentMovie.releaseYear} • {currentMovie.duration}</span>
-                  {currentMovie.isVideo && (
-                    <Badge bg="danger" className="text-uppercase ms-2 small fw-bold" style={{ letterSpacing: '0.08em', borderRadius: '6px' }}>
-                      Live Teaser
-                    </Badge>
-                  )}
-                </motion.div>
-
-                <motion.h2
-                  initial={{ y: 30, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.3 }}
-                  className="display-4 fw-bold text-white mb-2 hero-slider-title"
-                  style={{ 
-                    fontFamily: 'var(--font-serif)', 
-                    textShadow: '0 2px 10px rgba(0,0,0,0.5)',
-                    lineHeight: '1.15'
-                  }}
-                >
-                  {currentMovie.title}
-                </motion.h2>
-
-                <motion.p
-                  initial={{ y: 30, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.4 }}
-                  className="text-white-50 mb-3 hero-slider-desc"
-                  style={{ 
-                    fontSize: '1.05rem', 
-                    lineHeight: '1.6', 
-                    maxWidth: '650px',
-                    textShadow: '0 1px 4px rgba(0,0,0,0.4)',
-                    display: '-webkit-box',
-                    WebkitLineClamp: 4,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden'
-                  }}
-                >
-                  {currentMovie.overview}
-                </motion.p>
-
-
-                {/* Controls / Call To Action */}
-                <motion.div 
-                  initial={{ y: 20, opacity: 0 }} 
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.5 }}
-                  className="d-flex gap-3 align-items-center"
-                >
-                  {currentMovie.isVideo ? (
-                    <>
-                      <button
-                        onClick={() => setIsVideoPlaying(!isVideoPlaying)}
-                        className="btn btn-warning rounded-pill px-4 py-2.5 d-flex align-items-center gap-2 fw-semibold"
-                        style={{ fontSize: '0.9rem', boxShadow: '0 4px 15px rgba(245, 158, 11, 0.3)' }}
-                      >
-                        {isVideoPlaying ? '⏸ Pause Trailer' : '▶ Play Trailer'}
-                      </button>
-                      <button
-                        onClick={() => setIsVideoMuted(!isVideoMuted)}
-                        className="btn btn-outline-light rounded-pill px-4 py-2.5 d-flex align-items-center gap-2 fw-semibold"
-                        style={{ fontSize: '0.9rem', backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(255,255,255,0.2)' }}
-                      >
-                        {isVideoMuted ? '🔊 Unmute Audio' : '🔇 Mute Audio'}
-                      </button>
-                    </>
-                  ) : (
-                    <a
-                      href={`/movie/${currentMovie.imdbId || encodeURIComponent(currentMovie.title)}`}
-                      className="btn btn-warning rounded-pill px-4 py-2.5 d-flex align-items-center gap-2 fw-semibold text-dark"
-                      style={{ 
-                        fontSize: '0.9rem', 
-                        boxShadow: '0 4px 15px rgba(245, 158, 11, 0.3)',
-                        textDecoration: 'none'
-                      }}
-                    >
-                      ▶ Watch details & reviews
-                    </a>
-                  )}
-                </motion.div>
-              </div>
-
-              {/* Right Column: Crisp Unstretched Poster Display */}
-              {!currentMovie.isVideo && (
-                <div className="col-md-5 col-lg-4 d-none d-md-flex justify-content-center align-items-center">
-                  <motion.div
-                    initial={{ scale: 0.9, opacity: 0, x: 50 }}
-                    animate={{ scale: 1, opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3, type: 'spring', stiffness: 100 }}
-                    style={{
-                      width: '240px',
-                      height: '350px',
-                      borderRadius: '16px',
-                      overflow: 'hidden',
-                      boxShadow: '0 15px 35px rgba(0, 0, 0, 0.6), 0 0 30px rgba(139, 92, 246, 0.15)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      background: '#161720'
-                    }}
-                    whileHover={{ scale: 1.03 }}
-                  >
-                    <img 
-                      src={currentMovie.posterUrl} 
-                      alt={currentMovie.title} 
-                      className="w-100 h-100 object-fit-cover"
-                      style={{ display: 'block' }}
-                    />
-                  </motion.div>
-                </div>
+          {/* Content overlay */}
+          <div className="position-absolute bottom-0 start-0 w-100 p-3 p-md-5 hero-slider-content d-flex flex-column justify-content-end text-white">
+            <div className="d-flex align-items-center gap-2 mb-2 flex-wrap">
+              <Badge bg="warning" className="text-dark fw-bold px-2.5 py-1">
+                ★ {currentMovie.rating || '8.5'}
+              </Badge>
+              <span className="small text-white-50">{currentMovie.releaseYear} • {currentMovie.duration || 'Movie'}</span>
+              {currentMovie.isVideo && (
+                <Badge bg="danger" className="text-white px-2 py-1">LIVE TEASER</Badge>
               )}
-
             </div>
+
+            <h2 className="display-6 fw-bold mb-2 hero-slider-title text-white" style={{ fontFamily: 'var(--font-serif)' }}>
+              {currentMovie.title}
+            </h2>
+
+            <p className="hero-slider-desc text-white-50 mb-3" style={{ maxWidth: '600px', fontSize: '0.95rem' }}>
+              {currentMovie.overview}
+            </p>
+
+            {/* Video Controls */}
+            {currentMovie.isVideo && (
+              <div className="d-flex align-items-center gap-2 flex-wrap">
+                <button
+                  onClick={() => setIsVideoPlaying(!isVideoPlaying)}
+                  className="btn btn-sm btn-warning rounded-pill px-3 py-1.5 fw-semibold"
+                  style={{ fontSize: '0.8rem' }}
+                >
+                  {isVideoPlaying ? '⏸️ Pause' : '▶️ Play'}
+                </button>
+                <button
+                  onClick={() => setIsVideoMuted(!isVideoMuted)}
+                  className="btn btn-sm btn-outline-light rounded-pill px-3 py-1.5 fw-semibold"
+                  style={{ fontSize: '0.8rem' }}
+                >
+                  {isVideoMuted ? '🔇 Unmute Audio' : '🔊 Mute Audio'}
+                </button>
+              </div>
+            )}
           </div>
         </motion.div>
       </AnimatePresence>
 
-      {/* Navigation Buttons (Sleek Glassmorphic Chevrons) */}
+      {/* Slider Left/Right Arrows */}
       <button
         onClick={handlePrev}
-        className="position-absolute start-0 top-50 translate-middle-y ms-4 rounded-circle border-0 d-flex align-items-center justify-content-center"
+        className="position-absolute top-50 start-0 translate-middle-y btn btn-sm rounded-circle m-2 m-md-3 d-flex align-items-center justify-content-center"
         style={{
-          width: '46px',
-          height: '46px',
-          background: 'rgba(255, 255, 255, 0.08)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
+          width: '38px',
+          height: '38px',
+          background: 'rgba(0, 0, 0, 0.6)',
           color: '#fff',
-          zIndex: 10,
-          cursor: 'pointer',
-          transition: 'all 0.2s ease'
+          border: '1px solid rgba(255,255,255,0.2)',
+          zIndex: 10
         }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
-          e.currentTarget.style.transform = 'translateY(-50%) scale(1.08)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-          e.currentTarget.style.transform = 'translateY(-50%) scale(1)';
-        }}
-        aria-label="Previous slide"
+        aria-label="Previous Slide"
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
-      </button>
-      
-      <button
-        onClick={handleNext}
-        className="position-absolute end-0 top-50 translate-middle-y me-4 rounded-circle border-0 d-flex align-items-center justify-content-center"
-        style={{
-          width: '46px',
-          height: '46px',
-          background: 'rgba(255, 255, 255, 0.08)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
-          color: '#fff',
-          zIndex: 10,
-          cursor: 'pointer',
-          transition: 'all 0.2s ease'
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
-          e.currentTarget.style.transform = 'translateY(-50%) scale(1.08)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-          e.currentTarget.style.transform = 'translateY(-50%) scale(1)';
-        }}
-        aria-label="Next slide"
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="9 18 15 12 9 6"></polyline>
-        </svg>
+        ‹
       </button>
 
-      {/* Slider Indicators (Premium Capsule Dot Style) */}
+      <button
+        onClick={handleNext}
+        className="position-absolute top-50 end-0 translate-middle-y btn btn-sm rounded-circle m-2 m-md-3 d-flex align-items-center justify-content-center"
+        style={{
+          width: '38px',
+          height: '38px',
+          background: 'rgba(0, 0, 0, 0.6)',
+          color: '#fff',
+          border: '1px solid rgba(255,255,255,0.2)',
+          zIndex: 10
+        }}
+        aria-label="Next Slide"
+      >
+        ›
+      </button>
+
+      {/* Slide Indicators */}
       <div 
-        className="position-absolute bottom-0 start-50 translate-middle-x mb-4 d-flex gap-2 align-items-center"
+        className="position-absolute bottom-0 start-50 translate-middle-x mb-3 d-flex gap-1.5 overflow-x-auto px-3 max-w-100" 
         style={{ zIndex: 10 }}
       >
-        {allSlides.map((_, index) => {
-          const isActive = index === currentIndex;
-          return (
-            <button
-              key={index}
-              onClick={() => {
-                setDirection(index > currentIndex ? 1 : -1);
-                setCurrentIndex(index);
-              }}
-              className="border-0"
-              style={{
-                width: isActive ? '24px' : '8px',
-                height: '8px',
-                borderRadius: '8px',
-                backgroundColor: isActive ? 'var(--accent-gold)' : 'rgba(255, 255, 255, 0.25)',
-                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                padding: 0,
-                cursor: 'pointer',
-                boxShadow: isActive ? '0 0 8px var(--accent-gold)' : 'none'
-              }}
-              aria-label={`Go to slide ${index + 1}`}
-            />
-          );
-        })}
+        {allSlides.map((s, idx) => (
+          <button
+            key={s.id}
+            onClick={() => {
+              setDirection(idx > currentIndex ? 1 : -1);
+              setCurrentIndex(idx);
+            }}
+            style={{
+              width: currentIndex === idx ? '24px' : '8px',
+              height: '8px',
+              borderRadius: '4px',
+              background: currentIndex === idx ? 'var(--accent-gold)' : 'rgba(255, 255, 255, 0.4)',
+              border: 'none',
+              transition: 'all 0.3s ease',
+              padding: 0,
+              cursor: 'pointer'
+            }}
+            aria-label={`Go to slide ${idx + 1}`}
+          />
+        ))}
       </div>
     </div>
   );
 };
 
 export default MovieSlider;
-

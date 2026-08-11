@@ -450,19 +450,21 @@ export const MovieGPT = ({ movies = [] }) => {
         </div>
       )}
 
-      {/* Bottom Suggestions Chips */}
-      <div className="px-4 py-2 d-flex flex-wrap gap-2" style={{ background: 'var(--bg-secondary)' }}>
-        {GPT_SUGGESTIONS.map((sug, i) => (
-          <button
-            key={i}
-            onClick={() => handleSend(sug)}
-            className="chip-suggestion border-0"
-            disabled={isTyping}
-          >
-            {sug}
-          </button>
-        ))}
-      </div>
+        {/* Suggestion Chips */}
+        <div className="d-flex flex-wrap gap-1.5 px-3 py-2 border-top border-secondary border-opacity-10" style={{ background: 'var(--bg-tertiary)' }}>
+          {GPT_SUGGESTIONS.map((suggestion) => (
+            <button
+              key={suggestion}
+              onClick={() => handleSend(suggestion)}
+              disabled={isTyping}
+              className="chip-suggestion border-0"
+            >
+              💡 {suggestion}
+            </button>
+          ))}
+        </div>
+
+
 
       {/* Input bar */}
       <form

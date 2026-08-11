@@ -1,22 +1,23 @@
 import { create } from 'zustand';
 
 export const useThemeStore = create((set, get) => {
-  // Check if system prefers dark mode
-  const getSystemTheme = () => {
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  // Check time of day: Day mode (6 AM to 6 PM), Night mode (6 PM to 6 AM)
+  const getTimeBasedTheme = () => {
+    if (typeof window !== 'undefined') {
+      const currentHour = new Date().getHours();
+      return (currentHour >= 6 && currentHour < 18) ? 'light' : 'dark';
     }
-    return 'dark'; // Fallback to Midnight Cinema default dark
+    return 'dark';
   };
 
-  // Get initial theme from localStorage or system preference
+  // Get initial theme: explicit user choice in localStorage taking priority over auto time-based theme
   const getInitialTheme = () => {
     if (typeof window !== 'undefined') {
       const savedTheme = localStorage.getItem('filmynation-theme');
       if (savedTheme === 'light' || savedTheme === 'dark') {
         return savedTheme;
       }
-      return getSystemTheme();
+      return getTimeBasedTheme();
     }
     return 'dark';
   };
@@ -49,17 +50,6 @@ export const useThemeStore = create((set, get) => {
   // Run immediately on store initialization
   applyTheme(initialTheme);
 
-  // Setup system listener
-  if (typeof window !== 'undefined' && window.matchMedia) {
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-      if (!localStorage.getItem('filmynation-theme')) {
-        const newTheme = e.matches ? 'dark' : 'light';
-        set({ theme: newTheme });
-        applyTheme(newTheme);
-      }
-    });
-  }
-
   return {
     theme: initialTheme,
     watchlist: initialWatchlist,
@@ -83,3 +73,4 @@ export const useThemeStore = create((set, get) => {
     }
   };
 });
+
