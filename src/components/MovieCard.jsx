@@ -29,9 +29,10 @@ export const MovieCard = ({ movie, onClick, category = '' }) => {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Watchlist integration from Zustand store
-  const { watchlist, toggleWatchlist } = useThemeStore();
+  // Theme & Watchlist integration from Zustand store
+  const { theme, watchlist, toggleWatchlist } = useThemeStore();
   const isWatchlisted = watchlist.some((m) => m.id === id);
+  const isLight = theme === 'light';
 
   // Framer Motion Variants for Movie Card
   const cardVariants = {
@@ -92,7 +93,7 @@ export const MovieCard = ({ movie, onClick, category = '' }) => {
           whileHover={{ scale: 1.15 }}
           whileTap={{ scale: 0.9 }}
           style={{
-            background: 'rgba(5, 5, 8, 0.75)',
+            background: isLight ? 'rgba(255, 255, 255, 0.88)' : 'rgba(5, 5, 8, 0.75)',
             backdropFilter: 'blur(10px)',
             width: '34px',
             height: '34px',
@@ -100,8 +101,8 @@ export const MovieCard = ({ movie, onClick, category = '' }) => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            border: `1px solid ${isWatchlisted ? 'var(--accent-gold)' : 'rgba(255,255,255,0.2)'}`,
-            color: isWatchlisted ? 'var(--accent-gold)' : '#fff'
+            border: `1px solid ${isWatchlisted ? 'var(--accent-gold)' : 'var(--card-border)'}`,
+            color: isWatchlisted ? 'var(--accent-gold)' : 'var(--text-primary)'
           }}
         >
           <svg 
@@ -130,10 +131,10 @@ export const MovieCard = ({ movie, onClick, category = '' }) => {
           <Badge 
             bg="none"
             style={{
-              background: 'rgba(5, 5, 8, 0.75)',
+              background: isLight ? 'rgba(255, 255, 255, 0.88)' : 'rgba(5, 5, 8, 0.75)',
               backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(255,255,255,0.2)',
-              color: '#FFD700',
+              border: '1px solid var(--card-border)',
+              color: isLight ? '#0284C7' : '#FFD700',
               padding: '5px 8px',
               borderRadius: '8px',
               fontWeight: '700',
@@ -186,7 +187,7 @@ export const MovieCard = ({ movie, onClick, category = '' }) => {
         )}
       </div>
 
-      {/* Slide-Up Overlay (Readable on both Desktop Hover & Mobile Touch) */}
+      {/* Slide-Up Overlay (Theme-adapted for Light & Dark mode readability) */}
       <AnimatePresence>
         {showOverlay && (
           <motion.div
@@ -196,29 +197,32 @@ export const MovieCard = ({ movie, onClick, category = '' }) => {
             exit="hidden"
             className="position-absolute bottom-0 start-0 w-100 p-2.5 d-flex flex-column justify-content-end"
             style={{
-              background: 'linear-gradient(to top, rgba(5, 5, 10, 0.96) 0%, rgba(5, 5, 10, 0.8) 70%, transparent 100%)',
+              background: isLight
+                ? 'linear-gradient(to top, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.8) 70%, transparent 100%)'
+                : 'linear-gradient(to top, rgba(5, 5, 10, 0.96) 0%, rgba(5, 5, 10, 0.8) 70%, transparent 100%)',
               height: isMobile ? '65%' : '80%',
               zIndex: 3
             }}
           >
+
             {/* Title & Metadata */}
             <h4 
-              className="text-white text-truncate mb-1" 
+              className="text-truncate mb-1" 
               style={{ 
                 fontFamily: 'var(--font-sans)', 
                 fontWeight: '700', 
                 fontSize: '0.95rem',
-                textShadow: '0 2px 4px rgba(0,0,0,0.8)'
+                color: 'var(--text-primary)'
               }}
             >
               {title}
             </h4>
-            <div className="d-flex align-items-center gap-1.5 mb-1.5" style={{ fontSize: '0.72rem', color: '#CBD5E1' }}>
+            <div className="d-flex align-items-center gap-1.5 mb-1.5" style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
               <span>{releaseYear}</span>
               <span>•</span>
               <span>{duration || "Feature"}</span>
               {isTheatrical && (
-                <span className="text-info fw-semibold ms-auto" style={{ fontSize: '0.65rem' }}>THEATER</span>
+                <span className="fw-semibold ms-auto" style={{ fontSize: '0.65rem', color: 'var(--accent-gold)' }}>THEATER</span>
               )}
             </div>
 
@@ -231,9 +235,9 @@ export const MovieCard = ({ movie, onClick, category = '' }) => {
                     fontSize: '0.62rem', 
                     padding: '2px 6px',
                     borderRadius: '4px',
-                    background: 'rgba(255, 255, 255, 0.15)',
-                    color: '#fff',
-                    border: '1px solid rgba(255,255,255,0.1)'
+                    background: 'var(--bg-tertiary)',
+                    color: 'var(--text-primary)',
+                    border: '1px solid var(--card-border)'
                   }}
                 >
                   {genre}
@@ -256,6 +260,7 @@ export const MovieCard = ({ movie, onClick, category = '' }) => {
           </motion.div>
         )}
       </AnimatePresence>
+
     </motion.div>
   );
 };
